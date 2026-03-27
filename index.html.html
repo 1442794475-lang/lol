@@ -1,0 +1,2248 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>这波出装，你夯还是拉？</title>
+  <link rel="preconnect" href="https://ddragon.leagueoflegends.com" crossorigin />
+  <link rel="dns-prefetch" href="//ddragon.leagueoflegends.com" />
+  <style>
+    :root {
+      --bg-1: #08131f;
+      --bg-2: #121f35;
+      --text: #eef4ff;
+      --muted: #9bb0d9;
+      --gold: #f8b34d;
+      --orange: #ff7e2f;
+      --line: rgba(255, 255, 255, 0.14);
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(800px 500px at 18% 5%, rgba(255, 160, 65, 0.2), transparent 50%),
+        radial-gradient(720px 420px at 88% 20%, rgba(72, 129, 255, 0.23), transparent 50%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      touch-action: manipulation;
+    }
+
+    .fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    .floating-emoji-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .float-emoji {
+      position: absolute;
+      left: 0;
+      bottom: -16vh;
+      opacity: 0;
+      user-select: none;
+      will-change: transform, opacity;
+      animation: floatEmoji var(--dur, 16s) linear infinite;
+      animation-delay: var(--delay, 0s);
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2));
+    }
+
+    @keyframes floatEmoji {
+      0% {
+        transform: translate3d(0, 0, 0) scale(var(--scale, 1));
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--opacity, 0.18);
+      }
+      100% {
+        transform: translate3d(var(--drift, 12px), -122vh, 0) scale(calc(var(--scale, 1) + 0.18));
+        opacity: 0;
+      }
+    }
+
+    .app {
+      position: relative;
+      z-index: 3;
+      width: min(980px, 100%);
+      min-height: min(900px, calc(100dvh - 40px));
+      background: linear-gradient(160deg, rgba(11, 21, 35, 0.9), rgba(18, 31, 53, 0.92));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 70px rgba(4, 11, 24, 0.5);
+    }
+
+    .hidden { display: none !important; }
+
+    .title {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 40px);
+      line-height: 1.12;
+      letter-spacing: 1px;
+    }
+
+    .start-hero {
+      position: relative;
+      padding: 8px 4px 2px;
+      text-align: center;
+      display: grid;
+      justify-items: center;
+    }
+
+    .start-hero::before,
+    .start-hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(8px);
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .start-hero::before {
+      width: 96px;
+      height: 96px;
+      top: 18px;
+      right: 12px;
+      background: radial-gradient(circle, rgba(255, 176, 72, 0.28), transparent 68%);
+    }
+
+    .start-hero::after {
+      width: 120px;
+      height: 120px;
+      top: 92px;
+      left: -12px;
+      background: radial-gradient(circle, rgba(84, 172, 255, 0.22), transparent 72%);
+    }
+
+    .start-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .start-badge {
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f4e1b1;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .start-logo-wrap {
+      width: 180px;
+      height: 180px;
+      display: grid;
+      place-items: center;
+      margin: 16px auto 0;
+      border-radius: 26px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 22% 20%, rgba(255, 195, 96, 0.22), transparent 28%),
+        radial-gradient(circle at 78% 26%, rgba(88, 186, 255, 0.18), transparent 30%),
+        #082743;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .start-logo-box {
+      width: 104px;
+      height: 104px;
+      border-radius: 20px;
+      padding: 8px;
+      background: linear-gradient(160deg, rgba(248, 179, 77, 0.25), rgba(72, 129, 255, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      display: grid;
+      place-items: center;
+    }
+
+    .start-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: none;
+      display: block;
+    }
+
+    .start-fill {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(13, 24, 43, 0.58);
+    }
+
+    .start-fill-title {
+      font-size: 12px;
+      color: #d4def8;
+      margin: 0 0 8px;
+      letter-spacing: 1px;
+    }
+
+    .start-fill-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .start-fill-grid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 10px;
+      margin-bottom: 0;
+      line-height: 1.6;
+    }
+
+        .start-subcopy {
+      margin: 8px 0 0;
+      color: #dbe6ff;
+      display: grid;
+      gap: 4px;
+      justify-items: center;
+      width: 100%;
+    }
+
+    .start-subcopy-line {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .start-subcopy strong {
+      color: #ffe7ad;
+      font-weight: 900;
+    }
+
+    .start-meta {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .start-meta-card {
+      padding: 10px 8px;
+      border-radius: 14px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .start-meta-value {
+      display: block;
+      color: #ffe5a6;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .start-meta-label {
+      display: block;
+      margin-top: 4px;
+      color: #9fb3db;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .panel {
+      background: rgba(9, 17, 32, 0.58);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(248, 179, 77, 0.15), rgba(55, 111, 235, 0.2));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      margin-bottom: 12px;
+    }
+
+    .progress {
+      color: #f9e3b0;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .score-chip {
+      color: #d8e5ff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .question-name {
+      margin: 0;
+      font-size: clamp(20px, 3.2vw, 30px);
+      color: #fff2cf;
+    }
+
+    .question-text {
+      margin: 6px 0 0;
+      color: var(--text);
+      opacity: 0.9;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 14px;
+    }
+
+    .formula {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slot, .target-card {
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: linear-gradient(160deg, rgba(31, 44, 72, 0.7), rgba(22, 34, 56, 0.6));
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+    }
+
+    .slot.is-filled {
+      border-color: rgba(248, 179, 77, 0.7);
+      box-shadow: 0 0 0 1px rgba(248, 179, 77, 0.2), 0 8px 20px rgba(248, 179, 77, 0.2);
+    }
+
+    .slot.drag-over {
+      border-color: rgba(117, 187, 255, 0.95);
+      box-shadow: 0 0 0 1px rgba(117, 187, 255, 0.35), 0 10px 24px rgba(82, 145, 255, 0.28);
+    }
+
+    .formula-sign {
+      font-size: 30px;
+      font-weight: 900;
+      color: #ffd287;
+      text-shadow: 0 2px 10px rgba(248, 179, 77, 0.45);
+    }
+
+    .slot img, .target-card img {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: block;
+      object-fit: cover;
+    }
+
+    .slot-label, .target-name {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #d4def8;
+      text-align: center;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    .target-card {
+      min-height: 116px;
+    }
+
+    .slot-empty {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 22px;
+    }
+
+    .options {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(13, 24, 43, 0.65);
+      touch-action: none;
+    }
+
+    .option-card {
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 4px;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform .16s ease, opacity .2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-height: 108px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .option-card:hover {
+      transform: translateY(-2px);
+      opacity: 0.95;
+    }
+
+    .option-card.selected {
+      transform: translateY(-2px);
+    }
+
+    .option-card.dragging {
+      opacity: 0.5;
+      transform: scale(0.98);
+    }
+
+    .option-thumb {
+      width: 66px;
+      height: 66px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: block;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .option-card.selected .option-thumb {
+      border-color: rgba(255, 194, 92, 0.95);
+      box-shadow: 0 0 0 2px rgba(255, 194, 92, 0.3), 0 8px 18px rgba(255, 126, 47, 0.28);
+    }
+
+    .option-name {
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .start-actions {
+      margin-top: 18px;
+    }
+
+    .start-actions button {
+      width: 100%;
+      min-height: 52px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s ease, opacity .2s ease;
+      min-height: 46px;
+    }
+
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    button:not(:disabled):hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: linear-gradient(92deg, var(--gold), var(--orange));
+      color: #231100;
+    }
+
+    .btn-primary.is-loading,
+    .btn-primary.is-loading:disabled {
+      background: linear-gradient(92deg, rgba(84, 131, 255, 0.88), rgba(44, 196, 255, 0.92));
+      color: #f5fbff;
+      cursor: wait;
+      opacity: 1;
+      box-shadow: 0 10px 24px rgba(58, 127, 255, 0.25);
+    }
+
+    .btn-primary.is-ready {
+      animation: startBreath 1.7s ease-in-out infinite;
+      box-shadow: 0 14px 30px rgba(255, 149, 73, 0.34);
+    }
+
+    @keyframes startBreath {
+      0%,
+      100% {
+        transform: scale(1);
+        box-shadow: 0 14px 30px rgba(255, 149, 73, 0.26);
+      }
+      50% {
+        transform: scale(1.035);
+        box-shadow: 0 20px 38px rgba(255, 149, 73, 0.42);
+      }
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, .2);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      line-height: 1.55;
+      font-size: 18px;
+      letter-spacing: 0.3px;
+      background: rgba(255, 255, 255, .06);
+      border: 1px dashed rgba(255, 255, 255, .3);
+    }
+
+    .feedback.burst {
+      animation: feedbackBurst 300ms ease-out;
+    }
+
+    .feedback.ok {
+      color: #cbffdb;
+      border-color: rgba(34, 197, 94, 0.65);
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    .feedback.bad {
+      color: #ffd6d6;
+      border-color: rgba(239, 68, 68, 0.65);
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .result-score {
+      align-self: stretch;
+      padding-left: 14px;
+      padding-right: 14px;
+      text-align: left;
+      font-size: clamp(18px, 2.8vw, 24px);
+      margin: 4px 0 0;
+      color: rgba(255, 226, 160, 0.88);
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      text-shadow:
+        0 0 10px rgba(255, 198, 92, 0.35),
+        0 4px 20px rgba(255, 126, 47, 0.28);
+    }
+
+    .result-hero {
+      width: 100%;
+      height: clamp(150px, 26vw, 210px);
+      object-fit: cover;
+      object-position: center 18%;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 12px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    .result-main {
+      position: relative;
+      margin-top: 8px;
+      padding: 14px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background:
+        radial-gradient(circle at top left, rgba(255, 186, 84, 0.16), transparent 32%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 14px 32px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .result-main::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.06) 45%, transparent 72%);
+      transform: translateX(-120%);
+      animation: resultSheen 4.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .rank {
+      font-size: clamp(22px, 3.8vw, 32px);
+      margin: 0;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.14;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: linear-gradient(90deg, #fff7d8 0%, #ffd483 35%, #ffffff 72%, #fff3cf 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 6px 20px rgba(255, 212, 131, 0.16);
+    }
+
+    .result-mood {
+      margin-top: 0;
+      color: #f8e9c4;
+      font-size: clamp(14px, 2.6vw, 18px);
+      line-height: 1.65;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      text-shadow: 0 6px 18px rgba(255, 178, 76, 0.16);
+    }
+
+    .tag {
+      margin-top: 0;
+      display: inline-block;
+      background: linear-gradient(90deg, rgba(255, 179, 77, 0.26), rgba(255, 107, 53, 0.18), rgba(72, 129, 255, 0.18));
+      border: 1px solid rgba(255, 222, 163, 0.5);
+      color: #fff2d3;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.9px;
+      box-shadow: 0 8px 18px rgba(14, 26, 52, 0.22);
+    }
+
+    .roast {
+      margin-top: 14px;
+      line-height: 1.8;
+      color: #f8fbff;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03)),
+        radial-gradient(circle at top left, rgba(255, 186, 84, 0.12), transparent 32%);
+      border-radius: 16px;
+      padding: 16px 16px 18px;
+      border: 1px solid rgba(255, 219, 156, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 12px 28px rgba(0, 0, 0, 0.22);
+      font-size: 14px;
+      text-indent: 2em;
+      text-align: left;
+      word-break: break-word;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .roast::before {
+      content: "峡谷判词";
+      display: block;
+      width: fit-content;
+      margin-bottom: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 203, 112, 0.12);
+      border: 1px solid rgba(255, 203, 112, 0.22);
+      color: #ffd994;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-indent: 0;
+    }
+
+    .roast::after {
+      content: "";
+      position: absolute;
+      inset: auto -10% 0 auto;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, rgba(93, 149, 255, 0.16), transparent 70%);
+      pointer-events: none;
+    }
+
+    @keyframes resultSheen {
+      0%, 15% { transform: translateX(-120%); }
+      32%, 100% { transform: translateX(120%); }
+    }
+
+    .tip {
+      color: var(--muted);
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .drag-hint {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #ffeac2;
+      background: rgba(248, 179, 77, 0.15);
+      border: 1px solid rgba(248, 179, 77, 0.35);
+    }
+
+    @keyframes feedbackBurst {
+      0% {
+        transform: scale(0.92);
+        opacity: 0.2;
+      }
+      60% {
+        transform: scale(1.06);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .pointer-ghost {
+      position: fixed;
+      width: 62px;
+      height: 62px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      object-fit: cover;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 0;
+        align-items: stretch;
+      }
+
+      .app {
+        min-height: 100dvh;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        padding: 12px;
+      }
+
+      .title {
+        font-size: clamp(22px, 7vw, 30px);
+      }
+
+      .start-hero {
+        padding-top: 2px;
+      }
+
+      .start-badges {
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .start-badge {
+        font-size: 11px;
+        padding: 6px 9px;
+      }
+
+      .start-logo-wrap {
+        width: 168px;
+        height: 168px;
+        margin-top: 14px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+      }
+
+            .start-subcopy {
+        margin-top: 8px;
+        gap: 3px;
+      }
+
+      .start-subcopy-line {
+        font-size: 12px;
+      }
+
+      .start-meta {
+        margin-top: 12px;
+        gap: 8px;
+      }
+
+      .start-meta-card {
+        padding: 9px 6px;
+      }
+
+      .start-meta-value {
+        font-size: 14px;
+      }
+
+      .start-meta-label {
+        font-size: 10px;
+      }
+
+      .start-fill {
+        margin-top: 12px;
+        padding: 10px;
+      }
+
+      .start-fill-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .panel {
+        padding: 12px;
+      }
+
+      .question-name {
+        margin-bottom: 2px;
+      }
+
+      .question-text {
+        margin-top: 2px;
+        font-size: 12px;
+      }
+
+      .hud {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        margin-bottom: 10px;
+      }
+
+      .formula {
+        grid-template-columns: 1fr auto 1fr auto 1fr;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .slot {
+        min-height: 72px;
+      }
+
+      .target-card {
+        min-height: 76px;
+      }
+
+      .slot img, .target-card img {
+        width: 44px;
+        height: 44px;
+      }
+
+      .formula-sign {
+        font-size: 22px;
+      }
+
+      .options {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 8px;
+      }
+
+      .option-card {
+        min-height: 92px;
+      }
+
+      .option-thumb {
+        width: 58px;
+        height: 58px;
+      }
+
+      .option-name {
+        font-size: 11px;
+        line-height: 1.2;
+      }
+
+      .actions {
+        position: sticky;
+        bottom: 8px;
+        background: linear-gradient(180deg, rgba(8, 19, 31, 0), rgba(8, 19, 31, 0.88) 30%);
+        padding-top: 10px;
+        margin-top: 10px;
+      }
+
+      .actions button {
+        width: 100%;
+      }
+
+
+      .start-actions {
+        position: static;
+        bottom: auto;
+        background: none;
+        padding-top: 0;
+        margin-top: 14px;
+      }
+
+      .float-emoji {
+        font-size: 20px;
+      }
+      .feedback {
+        font-size: 20px;
+        line-height: 1.45;
+      }
+
+      .tip {
+        font-size: 11px;
+      }
+
+      .result-hero {
+        height: 150px;
+        object-position: center 14%;
+      }
+
+      .result-score {
+        padding-left: 12px;
+        padding-right: 12px;
+        font-size: 18px;
+      }
+
+      .result-main {
+        padding: 12px 12px 14px;
+        gap: 10px;
+      }
+
+      .rank {
+        font-size: 24px;
+      }
+
+      .result-mood {
+        font-size: 15px;
+      }
+
+      .tag {
+        font-size: 12px;
+      }
+
+      .roast {
+        font-size: 13px;
+        line-height: 1.8;
+        padding: 14px 14px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas" class="fx-canvas"></canvas>
+  <div id="floatingEmojiLayer" class="floating-emoji-layer" aria-hidden="true"></div>
+  <main class="app">
+    <section id="startScreen">
+      <div class="start-hero">
+        <div class="start-badges">
+          <span class="start-badge">6题定生死</span>
+          <span class="start-badge">回城搓装备</span>
+          <span class="start-badge">峡谷现原型</span>
+        </div>
+        <h1 id="startTitle" class="title"></h1>
+        <div class="start-subcopy" aria-label="首页说明">
+          <p class="start-subcopy-line">拖动 2 个小件组合完成</p>
+          <p class="start-subcopy-line">测测你是<strong>版本答案</strong>，还是<strong>泉水逛街</strong></p>
+        </div>
+        <div class="start-logo-wrap">
+          <img class="start-logo" src="./start-cover.jpg" alt="首页主题图" loading="eager" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.style.display='none';" />
+        </div>
+      </div>
+      <div class="actions start-actions">
+        <button id="startBtn" class="btn-primary is-loading" disabled>加载中请稍后</button>
+      </div>
+    </section>
+    <section id="quizScreen" class="hidden">
+      <div class="panel">
+        <div class="hud">
+          <p id="progressText" class="progress"></p>
+          <span id="currentScore" class="score-chip"></span>
+        </div>
+        <h2 id="questionName" class="question-name"></h2>
+        <p id="questionText" class="question-text"></p>
+        <div class="formula">
+          <div id="slotOne" class="slot"></div>
+          <div class="formula-sign plus">+</div>
+          <div id="slotTwo" class="slot"></div>
+          <div class="formula-sign equal">=</div>
+          <div id="targetCard" class="target-card">
+            <img id="itemImage" class="item-image" alt="目标装备图片" />
+          </div>
+        </div>
+        <div id="optionsWrap" class="options"></div>
+
+        <div class="actions">
+          <button id="submitBtn" class="btn-primary" disabled>提交答案</button>
+          <button id="nextBtn" class="btn-secondary hidden">下一题</button>
+        </div>
+        <div id="feedbackBox" class="feedback hidden"></div>
+        <div id="tipText" class="tip">提示：把下方 6 张组件卡拖进上方两个槽位（移动端可点按放入）。</div>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="hidden">
+      <h2 class="title">结算页面</h2>
+      <div class="panel">
+        <img id="resultImage" class="result-hero" alt="结果英雄图" />
+        <p id="resultScore" class="result-score"></p>
+        <div class="result-main">
+          <p id="resultRank" class="rank"></p>
+          <p id="resultMood" class="result-mood"></p>
+          <span id="resultTag" class="tag"></span>
+        </div>
+        <p id="resultRoast" class="roast"></p>
+        <div class="actions">
+          <button id="retryBtn" class="btn-primary">再来一把</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GAME_DATA = {
+      "gameMeta": {
+        "gameId": "lol-item-iq-test",
+        "title": "这波出装，你夯还是拉？",
+        "subtitle": "测测你是版本答案，还是泉水逛街",
+        "version": "1.0.0",
+        "rules": {
+          "questionPoolSize": 20,
+          "questionsPerGame": 6,
+          "optionsPerQuestion": 6,
+          "correctAnswersPerQuestion": 2,
+          "scoreRule": "only_full_match_scores",
+          "maxScore": 6
+        },
+        "resultRule": {
+          "templateSelection": "filter_by_score_then_random_pick"
+        }
+      },
+      "questionBank": [
+        {
+          "id": 1,
+          "itemName": "虚空之杖",
+          "alias": "Void Staff",
+          "category": "AP",
+          "questionText": "下面哪两个组件可以合成【虚空之杖】？",
+          "correctComponents": ["枯萎宝珠", "爆裂魔杖"],
+          "options": ["枯萎宝珠", "爆裂魔杖", "遗失的章节", "无用大棒", "以太精魂", "增幅典籍"],
+          "successText": "这波对了，法穿装你是真认识。",
+          "failText": "法穿没点明白，你这像是看见紫色图标就乱选。"
+        },
+        {
+          "id": 2,
+          "itemName": "蜕生",
+          "alias": "Cryptbloom",
+          "category": "AP",
+          "questionText": "下面哪两个组件可以合成【蜕生】？",
+          "correctComponents": ["枯萎宝珠", "恶魔法典"],
+          "options": ["枯萎宝珠", "恶魔法典", "增幅典籍", "爆裂魔杖", "锁子甲", "负极斗篷"],
+          "successText": "有点理解，穿透和急速都拿捏到了。",
+          "failText": "这件都能配错，团战奶花还没开你先红温了。"
+        },
+        {
+          "id": 3,
+          "itemName": "中娅沙漏",
+          "alias": "Zhonya's Hourglass",
+          "category": "AP",
+          "questionText": "下面哪两个组件可以合成【中娅沙漏】？",
+          "correctComponents": ["探索者的护臂", "无用大棒"],
+          "options": ["探索者的护臂", "无用大棒", "恶魔法典", "负极斗篷", "增幅典籍", "晶体护腕"],
+          "successText": "金身这件你熟，至少不会关键团忘了买保命装。",
+          "failText": "中娅都认不准，感觉你被秒了还在商店找按钮。"
+        },
+        {
+          "id": 4,
+          "itemName": "影焰",
+          "alias": "Shadowflame",
+          "category": "AP",
+          "questionText": "下面哪两个组件可以合成【影焰】？",
+          "correctComponents": ["海克斯科技发电机", "无用大棒"],
+          "options": ["海克斯科技发电机", "无用大棒", "爆裂魔杖", "遗失的章节", "恶魔法典", "以太精魂"],
+          "successText": "爆发装这块，你不像只会照抄推荐装的。",
+          "failText": "影焰都点歪了，这波多少有点商店梦游。"
+        },
+        {
+          "id": 5,
+          "itemName": "风暴狂涌",
+          "alias": "Stormsurge",
+          "category": "AP",
+          "questionText": "下面哪两个组件可以合成【风暴狂涌】？",
+          "correctComponents": ["海克斯科技发电机", "以太精魂"],
+          "options": ["海克斯科技发电机", "以太精魂", "爆裂魔杖", "恶魔法典", "遗失的章节", "增幅典籍"],
+          "successText": "秒人装思路在线，这件你平时没少出。",
+          "failText": "你这选择像 AP 刺客回城后随手一指。"
+        },
+        {
+          "id": 6,
+          "itemName": "巫妖之祸",
+          "alias": "Lich Bane",
+          "category": "AP",
+          "questionText": "下面哪两个组件可以合成【巫妖之祸】？",
+          "correctComponents": ["耀光", "以太精魂"],
+          "options": ["耀光", "以太精魂", "遗失的章节", "无用大棒", "恶魔法典", "蜂刺"],
+          "successText": "行，这件一看就是你本命中单会出的。",
+          "failText": "巫妖都配不明白，感觉你技能后平A都懒得接。"
+        },
+        {
+          "id": 7,
+          "itemName": "女妖面纱",
+          "alias": "Banshee's Veil",
+          "category": "AP",
+          "questionText": "下面哪两个组件可以合成【女妖面纱】？",
+          "correctComponents": ["恶魔法典", "翠绿屏障"],
+          "options": ["恶魔法典", "翠绿屏障", "负极斗篷", "锁子甲", "海克斯科技发电机", "无用大棒"],
+          "successText": "会做法师保命装，说明你不是纯爽局玩家。",
+          "failText": "女妖都猜错，下一波吃控制别怪队友不保你。"
+        },
+        {
+          "id": 8,
+          "itemName": "残疫",
+          "alias": "Malignance",
+          "category": "AP",
+          "questionText": "下面哪两个组件可以合成【残疫】？",
+          "correctComponents": ["遗失的章节", "爆裂魔杖"],
+          "options": ["遗失的章节", "爆裂魔杖", "恶魔法典", "枯萎宝珠", "海克斯科技发电机", "以太精魂"],
+          "successText": "大招流装备你看得懂，这把理解分不低。",
+          "failText": "残疫都没看准，像极了技能转好了装备还没成型。"
+        },
+        {
+          "id": 9,
+          "itemName": "卢登的配枪",
+          "alias": "Luden's Companion",
+          "category": "AP",
+          "questionText": "下面哪两个组件可以合成【卢登的配枪】？",
+          "correctComponents": ["遗失的章节", "海克斯科技发电机"],
+          "options": ["遗失的章节", "海克斯科技发电机", "爆裂魔杖", "恶魔法典", "无用大棒", "锁子甲"],
+          "successText": "可以，经典法师装这块你还真不是云的。",
+          "failText": "这都能错，法师回城怕不是只认蓝书和大棒。"
+        },
+        {
+          "id": 10,
+          "itemName": "舒瑞娅的战歌",
+          "alias": "Shurelya's Battlesong",
+          "category": "Support",
+          "questionText": "下面哪两个组件可以合成【舒瑞娅的战歌】？",
+          "correctComponents": ["以太精魂", "班德尔玻璃镜"],
+          "options": ["以太精魂", "班德尔玻璃镜", "禁忌雕像", "晶体护腕", "恶魔法典", "负极斗篷"],
+          "successText": "辅助装你也懂，看来不是只会玩输出位。",
+          "failText": "战歌都能配歪，这波开团车直接发反方向了。"
+        },
+        {
+          "id": 11,
+          "itemName": "炽热香炉",
+          "alias": "Ardent Censer",
+          "category": "Support",
+          "questionText": "下面哪两个组件可以合成【炽热香炉】？",
+          "correctComponents": ["以太精魂", "禁忌雕像"],
+          "options": ["以太精魂", "禁忌雕像", "班德尔玻璃镜", "晶体护腕", "爆裂魔杖", "负极斗篷"],
+          "successText": "保护型辅助装备你也认，视野和保排估计都不差。",
+          "failText": "香炉都看不明白，你辅助位大概会被 ADC 打问号。"
+        },
+        {
+          "id": 12,
+          "itemName": "月石再生器",
+          "alias": "Moonstone Renewer",
+          "category": "Support",
+          "questionText": "下面哪两个组件可以合成【月石再生器】？",
+          "correctComponents": ["燃烧宝石", "班德尔玻璃镜"],
+          "options": ["燃烧宝石", "班德尔玻璃镜", "禁忌雕像", "以太精魂", "负极斗篷", "晶体护腕"],
+          "successText": "奶辅装的路子你熟，这把像是能稳住后排的。",
+          "failText": "月石都能选飞，奶量还没起来队友心态先崩了。"
+        },
+        {
+          "id": 13,
+          "itemName": "莫雷洛秘典",
+          "alias": "Morellonomicon",
+          "category": "AP",
+          "questionText": "下面哪两个组件可以合成【莫雷洛秘典】？",
+          "correctComponents": ["湮灭宝珠", "恶魔法典"],
+          "options": ["湮灭宝珠", "恶魔法典", "枯萎宝珠", "爆裂魔杖", "锁子甲", "增幅典籍"],
+          "successText": "重伤装你知道，至少不是见回血怪还裸输出。",
+          "failText": "这件都猜错，打索拉卡时你怕不是还在装高贵。"
+        },
+        {
+          "id": 14,
+          "itemName": "流水法杖",
+          "alias": "Staff of Flowing Water",
+          "category": "Support",
+          "questionText": "下面哪两个组件可以合成【流水法杖】？",
+          "correctComponents": ["以太精魂", "禁忌雕像"],
+          "options": ["以太精魂", "禁忌雕像", "班德尔玻璃镜", "燃烧宝石", "恶魔法典", "爆裂魔杖"],
+          "successText": "这件你也认识，辅助装备池不浅。",
+          "failText": "流水法杖都没对上，你这像排位里临时补位辅助。"
+        },
+        {
+          "id": 15,
+          "itemName": "帝国指令",
+          "alias": "Imperial Mandate",
+          "category": "Support",
+          "questionText": "下面哪两个组件可以合成【帝国指令】？",
+          "correctComponents": ["恶魔法典", "班德尔玻璃镜"],
+          "options": ["恶魔法典", "班德尔玻璃镜", "禁忌雕像", "燃烧宝石", "枯萎宝珠", "负极斗篷"],
+          "successText": "开节奏辅助装你也有概念，说明你不是纯混子。",
+          "failText": "帝国指令都看偏，辅助位这把像在边缘 OB。"
+        },
+        {
+          "id": 16,
+          "itemName": "海力亚的回响",
+          "alias": "Echoes of Helia",
+          "category": "Support",
+          "questionText": "下面哪两个组件可以合成【海力亚的回响】？",
+          "correctComponents": ["燃烧宝石", "班德尔玻璃镜"],
+          "options": ["燃烧宝石", "班德尔玻璃镜", "禁忌雕像", "以太精魂", "恶魔法典", "锁子甲"],
+          "successText": "不错，辅核装备也在你的理解范围内。",
+          "failText": "这件都没对，感觉你辅助出装全靠商店推荐第一排。"
+        },
+        {
+          "id": 17,
+          "itemName": "斯塔缇克电刃",
+          "alias": "Statikk Shiv",
+          "category": "AD",
+          "questionText": "下面哪两个组件可以合成【斯塔缇克电刃】？",
+          "correctComponents": ["斥候弹弓", "矩形短匕"],
+          "options": ["斥候弹弓", "矩形短匕", "反曲之弓", "灵巧披风", "十字镐", "正午箭袋"],
+          "successText": "攻速暴击装你门儿清，这题像白给。",
+          "failText": "斯塔缇克电刃都点错，你这 ADC 像只会看攻速数值不会看配方。"
+        },
+        {
+          "id": 18,
+          "itemName": "界弓",
+          "alias": "Terminus",
+          "category": "AD",
+          "questionText": "下面哪两个组件可以合成【界弓】？",
+          "correctComponents": ["炉乡斧", "反曲之弓"],
+          "options": ["炉乡斧", "反曲之弓", "十字镐", "暴风大剑", "吸血鬼节杖", "灵巧披风"],
+          "successText": "混伤流装备你都认，平时肯定不止打一条路。",
+          "failText": "界弓都不会配，感觉你看到新图标就自动跳过。"
+        },
+        {
+          "id": 19,
+          "itemName": "朔极之矛",
+          "alias": "Spear of Shojin",
+          "category": "AD",
+          "questionText": "下面哪两个组件可以合成【朔极之矛】？",
+          "correctComponents": ["暴风大剑", "燃烧宝石"],
+          "options": ["暴风大剑", "燃烧宝石", "十字镐", "考尔菲德的战锤", "反曲之弓", "灵巧披风"],
+          "successText": "技能流战士装你认得，说明你不是只玩无脑平A英雄。",
+          "failText": "朔极都能配歪，战士位这把技能还没转好人先没了。"
+        },
+        {
+          "id": 20,
+          "itemName": "多米尼克领主的致意",
+          "alias": "Lord Dominik's Regards",
+          "category": "AD",
+          "questionText": "下面哪两个组件可以合成【多米尼克领主的致意】？",
+          "correctComponents": ["最后的轻语", "正午箭袋"],
+          "options": ["最后的轻语", "正午箭袋", "十字镐", "灵巧披风", "炉乡斧", "暴风大剑"],
+          "successText": "穿甲打前排这套你清楚，至少不是见肉就挠痒痒。",
+          "failText": "LDR 都没认对，打坦克时你大概只能边打边叹气。"
+        }
+      ],
+      "resultTemplates": [
+        {
+          "id": 1,
+          "applicableScores": [6],
+          "tier": "T0",
+          "title": "你这把，纯版本答案",
+          "tag": "商店通灵圣体",
+          "description": "6 题全对，你这不是会出装，你是在给商店系统做年终述职。别人回城还在找图标，你已经把第三件、第四件和补穿透的时间点排好了。队友要是还敢 Ping 你装备栏，那多半是他自己没看懂版本。"
+        },
+        {
+          "id": 2,
+          "applicableScores": [6],
+          "tier": "T0",
+          "title": "回城 8 秒，拿捏全场",
+          "tag": "峡谷配方总监",
+          "description": "你这把不是在玩答题，是在做版本审计。图标一亮你就知道该点谁，回城 8 秒硬是能打出指挥位的压迫感。实战里你这种人最可怕，操作不一定每波都秀，装备永远不会出丑。"
+        },
+        {
+          "id": 3,
+          "applicableScores": [6],
+          "tier": "T0",
+          "title": "商店一开，像开了天眼",
+          "tag": "回城决策怪",
+          "description": "装备系统在你面前基本属于半透明状态。别人还在纠结推荐装靠不靠谱，你已经根据对面阵容把购物车拉成定制版。这个理解拿去排位，队友看你装备栏只会点头，不会点问号。"
+        },
+        {
+          "id": 4,
+          "applicableScores": [6],
+          "tier": "T0",
+          "title": "队友还在问，你已出完",
+          "tag": "出装不求人",
+          "description": "满分这波不是运气，是你真把配方刻进 DNA 了。你像那种别人还在问“这件能不能做”，你已经把下一波团战的装备阈值算出来了。说直白点，问题不是你会不会出装，是商店配不配得上你的理解。"
+        },
+        {
+          "id": 5,
+          "applicableScores": [5],
+          "tier": "T1",
+          "title": "差一口气，就能封神",
+          "tag": "商店优等生",
+          "description": "5 题对了，说明你平时绝对不是无脑点推荐装那路人。差的那一题更像是手滑，或者一瞬间把两个版本的记忆串台了。总体来说你已经是能自己做装备决策的人，队友看你装备栏基本能安心。"
+        },
+        {
+          "id": 6,
+          "applicableScores": [5],
+          "tier": "T1",
+          "title": "你这理解，已经很会了",
+          "tag": "装备理解在线",
+          "description": "你这分数很像排位里那种不一定最爱亮操作，但装备永远挑不出毛病的人。该补穿透的时候不头铁，该转保命的时候也不会逞强。错一题不伤大雅，整体已经是‘会玩的人看了会认可’的水平。"
+        },
+        {
+          "id": 7,
+          "applicableScores": [5],
+          "tier": "T1",
+          "title": "装备一亮，队友放心",
+          "tag": "排位不坑人",
+          "description": "你已经超过普通会玩的档位了。你这种人最适合在队友准备整抽象出装的时候，淡淡来一句‘这件真不用’，然后用战绩证明自己没嘴硬。离满分只差一点，但理解已经很能打。"
+        },
+        {
+          "id": 8,
+          "applicableScores": [5],
+          "tier": "T1",
+          "title": "你回城，基本不整活",
+          "tag": "稳健上分流",
+          "description": "离满分只差一口气，说明你的装备理解已经很稳了。你在实战里大概率不是靠离谱出装送节奏的人，属于那种装备栏打开以后会让队友觉得‘这把至少思路是正常的’。这种稳定，本身就很值分。"
+        },
+        {
+          "id": 9,
+          "applicableScores": [4],
+          "tier": "T2",
+          "title": "这把思路，起码在线",
+          "tag": "基本功在线",
+          "description": "4 分这档挺真实，你对主流装备是有概念的，不会乱点，但也还没到图标一亮就秒回全配方的程度。说白了，你不是云玩家，只是离‘商店通灵’还差一点熟练度。"
+        },
+        {
+          "id": 10,
+          "applicableScores": [4],
+          "tier": "T2",
+          "title": "不是乱出，但还差点火候",
+          "tag": "会看配方的人",
+          "description": "你不是完全靠推荐装活着的人，大部分常见装备你都能看明白。偶尔在细节题里掉链子，也更像是冷门配件没背熟，不是思路断线。这个分数放排位，至少不会因为装备栏太抽象把队友吓到。"
+        },
+        {
+          "id": 11,
+          "applicableScores": [4],
+          "tier": "T2",
+          "title": "会出，但还没夯到头",
+          "tag": "峡谷中坚",
+          "description": "你对装备有基础认知，属于平时确实有在认真玩的那档。只是有些组件关系还没刻进肌肉记忆，一遇到偏题就容易慢半拍。再练练，把冷门图标也吃透，你就能从会玩升级到真懂玩。"
+        },
+        {
+          "id": 12,
+          "applicableScores": [3],
+          "tier": "T3",
+          "title": "前两件像老手，后面像游客",
+          "tag": "半懂不懂",
+          "description": "3 分这状态很有生活气息。熟的装备你一眼秒选，不熟的直接开始走心理博弈，像极了排位里前两件很稳、第三件一打开商店就突然沉默的那种人。不是不会，是稳定性还不太够。"
+        },
+        {
+          "id": 13,
+          "applicableScores": [3],
+          "tier": "T3",
+          "title": "你这理解，时有时无",
+          "tag": "理解薛定谔在线",
+          "description": "你对装备的理解属于时有时无型发挥。有时候像老玩家，有时候像第一次认真看图标，状态一好很像高手，状态一差就容易把商店逛成迷宫。这个分数说明你还在‘能跟着出’和‘真懂怎么出’之间摇摆。"
+        },
+        {
+          "id": 14,
+          "applicableScores": [3],
+          "tier": "T3",
+          "title": "回城一打开，开始凭手感",
+          "tag": "临场蒙对王",
+          "description": "说你不会吧，你又能做对一半；说你会吧，你也确实没稳到哪去。你像那种打到中期突然开始凭感觉买装备的人，节奏顺的时候像高手，节奏一乱就容易把购物车拉成行为艺术。"
+        },
+        {
+          "id": 15,
+          "applicableScores": [2],
+          "tier": "T4",
+          "title": "商店一开，人先发懵",
+          "tag": "泉水迷路候选人",
+          "description": "2 分说明你确实认识一部分常用件，但整体还没连成体系。真到实战里，你的出装很容易出现‘看起来有点道理，实际全差半步’的情况。先别急着研究骚套路，把核心装和组件关系认熟，收益最大。"
+        },
+        {
+          "id": 16,
+          "applicableScores": [2],
+          "tier": "T4",
+          "title": "你这装备，队友想点问号",
+          "tag": "问号蓄力完成",
+          "description": "这个分数已经有点危险了。你不是完全不懂，但理解明显偏散，像把好几个版本的记忆揉成一团一起用。放到排位里，队友可能还没看你操作，先看你装备栏就想发个问号试探一下。"
+        },
+        {
+          "id": 17,
+          "applicableScores": [1],
+          "tier": "T5",
+          "title": "回城购物，主打一个随缘",
+          "tag": "装备理解残血中",
+          "description": "1 分说明你和装备系统之间，确实还隔着一层战争迷雾。能对一道，证明你不是完全没玩过；只对一道，也说明你平时大概率是推荐装自动驾驶。别急着嘴硬，先把常见图标和组件配对熟，立马能涨一截。"
+        },
+        {
+          "id": 18,
+          "applicableScores": [1],
+          "tier": "T5",
+          "title": "商店看你，像看陌生网友",
+          "tag": "推荐装头号信徒",
+          "description": "你对装备的理解像极了‘知道名字，但不熟配方’。平时可能会玩，可一旦拆到组件层面就容易原地露馅。这个状态先别和商店硬刚，把常用神装的两段合成关系记一遍，马上就能少走很多弯路。"
+        },
+        {
+          "id": 19,
+          "applicableScores": [0],
+          "tier": "T6",
+          "title": "回城 8 秒，纯在搞节目",
+          "tag": "泉水购物盲盒王",
+          "description": "0 分这波只能说，你不是在出装，你是在开盲盒。回城后看着商店像看天书，点出来什么全凭缘分，主打一个气势先到、理解后到。建议先别和队友争辩，先把常用组件认熟，起码让商店看起来别那么陌生。"
+        },
+        {
+          "id": 20,
+          "applicableScores": [0],
+          "tier": "T6",
+          "title": "你和装备系统，像刚吵完架",
+          "tag": "泉水驻场气氛王",
+          "description": "这把你和装备系统像还没互相加上好友。别人的出装是运营，你的出装是抽签，整活氛围直接拉满。气势这块你已经赢了，但排位队友未必扛得住，建议先把核心装备关系补一补，再回来狠狠干版本。"
+        }
+      ]
+    };
+
+    const RIOT_CDN_VERSION = "14.24.1";
+    const { gameMeta, questionBank, resultTemplates } = GAME_DATA;
+    const QUESTIONS_PER_GAME = gameMeta.rules.questionsPerGame;
+    const CORRECT_COUNT = gameMeta.rules.correctAnswersPerQuestion;
+
+    const state = {
+      currentIndex: 0,
+      score: 0,
+      selectedSlots: [null, null],
+      submitted: false,
+      pickedQuestions: [],
+      preloadedImages: new Set(),
+      startPreparing: false,
+      startReady: false,
+      resultImageBag: [],
+      nextResultImageUrl: ""
+    };
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const startTitle = document.getElementById("startTitle");
+    
+    const startBtn = document.getElementById("startBtn");
+    const floatingLayer = document.getElementById("floatingEmojiLayer");
+    const progressText = document.getElementById("progressText");
+    const currentScore = document.getElementById("currentScore");
+    const questionName = document.getElementById("questionName");
+    const questionText = document.getElementById("questionText");
+    const itemImage = document.getElementById("itemImage");
+    const slotOne = document.getElementById("slotOne");
+    const slotTwo = document.getElementById("slotTwo");
+    const optionsWrap = document.getElementById("optionsWrap");
+    const submitBtn = document.getElementById("submitBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const tipText = document.getElementById("tipText");
+
+    const resultImage = document.getElementById("resultImage");
+    const resultScore = document.getElementById("resultScore");
+    const resultRank = document.getElementById("resultRank");
+    const resultMood = document.getElementById("resultMood");
+    const resultTag = document.getElementById("resultTag");
+    const resultRoast = document.getElementById("resultRoast");
+    const retryBtn = document.getElementById("retryBtn");
+    const fxCanvas = document.getElementById("fxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+
+    const confettiState = {
+      particles: [],
+      running: false,
+      rafId: null
+    };
+
+    function applyMeta() {
+      document.title = gameMeta.title;
+      startTitle.textContent = gameMeta.title;
+      tipText.textContent = "提示：拖动下方组件图到上方两个槽位，完成合成选择。";
+    }
+
+    function resizeFxCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      fxCanvas.width = Math.floor(window.innerWidth * dpr);
+      fxCanvas.height = Math.floor(window.innerHeight * dpr);
+      fxCanvas.style.width = `${window.innerWidth}px`;
+      fxCanvas.style.height = `${window.innerHeight}px`;
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+
+    function createFloatingEmojis() {
+      if (!floatingLayer || floatingLayer.childElementCount) return;
+      const emojis = ["✨", "🔥", "⚔️", "🎯", "🛡️", "💫", "⭐", "🌀"];
+      for (let i = 0; i < 14; i += 1) {
+        const node = document.createElement("span");
+        node.className = "float-emoji";
+        node.textContent = emojis[i % emojis.length];
+        node.style.left = `${Math.random() * 100}%`;
+        node.style.fontSize = `${18 + Math.random() * 14}px`;
+        node.style.setProperty("--dur", `${13 + Math.random() * 9}s`);
+        node.style.setProperty("--delay", `${-Math.random() * 12}s`);
+        node.style.setProperty("--scale", `${0.8 + Math.random() * 0.8}`);
+        node.style.setProperty("--opacity", `${0.12 + Math.random() * 0.14}`);
+        node.style.setProperty("--drift", `${-30 + Math.random() * 60}px`);
+        floatingLayer.appendChild(node);
+      }
+    }
+
+    function setStartButtonState(ready) {
+      startBtn.disabled = !ready;
+      startBtn.classList.toggle("is-loading", !ready);
+      startBtn.classList.toggle("is-ready", ready);
+      startBtn.textContent = ready ? "开始测试" : "加载中请稍后";
+    }
+    function launchConfettiBurst() {
+      const colors = ["#ffd166", "#ff5d8f", "#54f2f2", "#8d7dff", "#7cff8f", "#ffffff"];
+      const originX = window.innerWidth / 2;
+      const isMobile = window.innerWidth <= 760;
+      const originY = isMobile
+        ? window.innerHeight * 0.46
+        : Math.min(260, window.innerHeight * 0.34);
+
+      for (let i = 0; i < 90; i += 1) {
+        confettiState.particles.push({
+          x: originX + (Math.random() - 0.5) * 70,
+          y: originY + (Math.random() - 0.5) * 24,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -4 - Math.random() * 8,
+          size: 5 + Math.random() * 9,
+          rotation: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.35,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 36 + Math.random() * 18,
+          kind: Math.random() > 0.45 ? "rect" : "stream"
+        });
+      }
+
+      if (!confettiState.running) {
+        confettiState.running = true;
+        renderConfetti();
+      }
+    }
+
+    function renderConfetti() {
+      fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      confettiState.particles = confettiState.particles.filter((p) => p.life > 0);
+      confettiState.particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.vx *= 0.995;
+        p.rotation += p.spin;
+        p.life -= 1;
+
+        fxCtx.save();
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rotation);
+        fxCtx.globalAlpha = Math.max(p.life / 54, 0);
+        fxCtx.fillStyle = p.color;
+
+        if (p.kind === "rect") {
+          fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.72);
+        } else {
+          fxCtx.fillRect(-p.size / 2, -1.5, p.size * 1.6, 3);
+        }
+        fxCtx.restore();
+      });
+
+      if (confettiState.particles.length > 0) {
+        confettiState.rafId = window.requestAnimationFrame(renderConfetti);
+      } else {
+        confettiState.running = false;
+        confettiState.rafId = null;
+        fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
+    }
+
+    const itemIconStore = {
+      loaded: false,
+      pending: null,
+      version: "",
+      nameToIcon: new Map(),
+      aliasToIcon: new Map()
+    };
+    const ICON_ID_OVERRIDES = {
+      "虚空之杖": "3135",
+      "蜕生": "3137",
+      "中娅沙漏": "3157",
+      "影焰": "4645",
+      "风暴狂涌": "4646",
+      "巫妖之祸": "3100",
+      "女妖面纱": "3102",
+      "残疫": "3118",
+      "卢登的配枪": "6655",
+      "舒瑞娅的战歌": "2065",
+      "炽热香炉": "3504",
+      "月石再生器": "6617",
+      "莫雷洛秘典": "3165",
+      "流水法杖": "6616",
+      "帝国指令": "4005",
+      "海力亚的回响": "6620",
+      "斯塔缇克电刃": "3087",
+      "界弓": "3302",
+      "朔极之矛": "3161",
+      "多米尼克领主的致意": "3036",
+      "枯萎宝珠": "4630",
+      "爆裂魔杖": "1026",
+      "遗失的章节": "3802",
+      "无用大棒": "1058",
+      "以太精魂": "3113",
+      "增幅典籍": "1052",
+      "恶魔法典": "3108",
+      "锁子甲": "1031",
+      "探索者的护臂": "2420",
+      "负极斗篷": "1033",
+      "晶体护腕": "3801",
+      "海克斯科技发电机": "3145",
+      "耀光": "3057",
+      "蜂刺": "1042",
+      "翠绿屏障": "4632",
+      "班德尔玻璃镜": "4642",
+      "禁忌雕像": "3114",
+      "燃烧宝石": "3067",
+      "湮灭宝珠": "3916",
+      "斥候弹弓": "3144",
+      "矩形短匕": "6690",
+      "炉乡斧": "3051",
+      "考尔菲德的战锤": "3133",
+      "最后的轻语": "3035",
+      "正午箭袋": "6670",
+      "暴风大剑": "1038",
+      "十字镐": "1037",
+      "吸血鬼节杖": "1053",
+      "灵巧披风": "1018",
+      "反曲之弓": "1043"
+    };
+    let draggingOption = null;
+    let pointerDrag = null;
+
+    async function loadItemIcons() {
+      if (itemIconStore.loaded) return;
+      if (itemIconStore.pending) {
+        await itemIconStore.pending;
+        return;
+      }
+
+      itemIconStore.pending = (async () => {
+        try {
+          const version = RIOT_CDN_VERSION;
+          itemIconStore.version = version;
+
+          const [zhRes, enRes] = await Promise.all([
+            fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/zh_CN/item.json`),
+            fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/en_US/item.json`)
+          ]);
+
+          const zhData = await zhRes.json();
+          const enData = await enRes.json();
+
+          Object.entries(zhData.data).forEach(([id, item]) => {
+            const iconUrl = `https://ddragon.leagueoflegends.com/cdn/${version}/img/item/${id}.png`;
+            itemIconStore.nameToIcon.set(item.name, iconUrl);
+          });
+
+          Object.entries(enData.data).forEach(([id, item]) => {
+            const iconUrl = `https://ddragon.leagueoflegends.com/cdn/${version}/img/item/${id}.png`;
+            itemIconStore.aliasToIcon.set(item.name, iconUrl);
+          });
+        } catch (error) {
+          console.warn("加载 LOL 物品图标失败，使用默认占位图。", error);
+        } finally {
+          itemIconStore.loaded = true;
+          itemIconStore.pending = null;
+        }
+      })();
+
+      await itemIconStore.pending;
+    }
+
+    function createCdnItemUrl(id) {
+      return `https://ddragon.leagueoflegends.com/cdn/${RIOT_CDN_VERSION}/img/item/${id}.png`;
+    }
+
+    function findIconByName(name, alias) {
+      const fallback = createCdnItemUrl("2055");
+      if (ICON_ID_OVERRIDES[name]) {
+        return createCdnItemUrl(ICON_ID_OVERRIDES[name]);
+      }
+      if (itemIconStore.nameToIcon.has(name)) return itemIconStore.nameToIcon.get(name);
+      if (alias && itemIconStore.aliasToIcon.has(alias)) return itemIconStore.aliasToIcon.get(alias);
+      return fallback;
+    }
+
+    function getComponentImage(componentName) {
+      return findIconByName(componentName, "");
+    }
+
+    function getItemImage(itemName, itemAlias, itemImageUrl) {
+      return itemImageUrl || findIconByName(itemName, itemAlias);
+    }
+
+    function preloadImage(url, timeout = 2200) {
+      if (!url || state.preloadedImages.has(url)) return Promise.resolve();
+      return new Promise((resolve) => {
+        const img = new Image();
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve();
+        };
+        const timer = setTimeout(finish, timeout);
+        img.decoding = "async";
+        img.onload = () => {
+          state.preloadedImages.add(url);
+          finish();
+        };
+        img.onerror = finish;
+        img.src = url;
+      });
+    }
+
+    function getQuestionImageUrls(question) {
+      const urls = [getItemImage(question.itemName, question.alias, question.itemImage)];
+      question.options.forEach((opt) => urls.push(getComponentImage(opt)));
+      return [...new Set(urls)];
+    }
+
+    function warmQuestionsImages(questions) {
+      const urls = [...new Set(questions.flatMap(getQuestionImageUrls))];
+      return Promise.allSettled(urls.map(preloadImage));
+    }
+
+    function getQuestionTargetImage(question) {
+      return getItemImage(question.itemName, question.alias, question.itemImage);
+    }
+
+    function warmTargetImages(questions) {
+      const urls = [...new Set(questions.map(getQuestionTargetImage))];
+      return Promise.allSettled(urls.map(preloadImage));
+    }
+
+    function warmUpcomingImages(startIndex) {
+      const batch = state.pickedQuestions.slice(startIndex, startIndex + 2);
+      if (!batch.length) return;
+      warmQuestionsImages(batch);
+    }
+
+    function getResultHeroPool() {
+      return [
+        { champion: "Ahri", skin: 0 },
+        { champion: "Aatrox", skin: 0 },
+        { champion: "Akali", skin: 0 },
+        { champion: "Ashe", skin: 0 },
+        { champion: "Azir", skin: 0 },
+        { champion: "Braum", skin: 0 },
+        { champion: "Caitlyn", skin: 0 },
+        { champion: "Darius", skin: 0 },
+        { champion: "Diana", skin: 0 },
+        { champion: "Ekko", skin: 0 },
+        { champion: "Ezreal", skin: 0 },
+        { champion: "Garen", skin: 0 },
+        { champion: "Irelia", skin: 0 },
+        { champion: "Jinx", skin: 0 },
+        { champion: "Kaisa", skin: 0 },
+        { champion: "Katarina", skin: 0 },
+        { champion: "Leona", skin: 0 },
+        { champion: "Lux", skin: 0 },
+        { champion: "Sett", skin: 0 },
+        { champion: "Teemo", skin: 0 },
+        { champion: "Thresh", skin: 0 },
+        { champion: "Vayne", skin: 0 },
+        { champion: "Vi", skin: 0 },
+        { champion: "Yasuo", skin: 0 }
+      ];
+    }
+
+    function pickNextResultHeroImage() {
+      if (!state.resultImageBag || state.resultImageBag.length === 0) {
+        state.resultImageBag = shuffle(getResultHeroPool());
+      }
+      const picked = state.resultImageBag.pop();
+      return `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${picked.champion}_${picked.skin}.jpg`;
+    }
+
+    function primeResultHeroImage() {
+      if (!state.nextResultImageUrl) {
+        state.nextResultImageUrl = pickNextResultHeroImage();
+      }
+      return preloadImage(state.nextResultImageUrl);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickRandomQuestions(bank, count) {
+      return shuffle(bank).slice(0, count).map((q) => ({
+        ...q,
+        options: shuffle(q.options)
+      }));
+    }
+
+    function pickResultByScore(score) {
+      const candidates = resultTemplates.filter((tpl) => tpl.applicableScores.includes(score));
+      if (!candidates.length) {
+        return {
+          title: "数据异常",
+          tag: "暂无标签",
+          description: "结果模板缺失，请检查 resultTemplates 配置。"
+        };
+      }
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function getResultEmoji(score) {
+      if (score === 6) {
+        return ["👑", "🔥", "🧠", "⚡"][Math.floor(Math.random() * 4)];
+      }
+      if (score === 5) {
+        return ["😎", "🚀", "✨"][Math.floor(Math.random() * 3)];
+      }
+      if (score === 4) {
+        return ["🙂", "🎯", "📈"][Math.floor(Math.random() * 3)];
+      }
+      if (score === 3) {
+        return ["🤔", "🎲", "🌀"][Math.floor(Math.random() * 3)];
+      }
+      if (score === 2) {
+        return ["😵", "⚠️", "🥲"][Math.floor(Math.random() * 3)];
+      }
+      if (score === 1) {
+        return ["😬", "🆘", "🤯"][Math.floor(Math.random() * 3)];
+      }
+      return ["💀", "🫠", "😭", "🤡"][Math.floor(Math.random() * 4)];
+    }
+
+    function getResultMood(score) {
+      if (score === 6) {
+        return [
+          "你这不是会出装，你是把商店读成攻略了。",
+          "回城一开面板，版本答案自己往外冒。",
+          "你这种理解，队友连问号都不好意思发。"
+        ][Math.floor(Math.random() * 3)];
+      }
+      if (score === 5) {
+        return [
+          "差一点满分，但已经是会让队友安心的档位。",
+          "这把不是乱会，是装备思路真在线。",
+          "你离封神就差一道题，整体已经很能打了。"
+        ][Math.floor(Math.random() * 3)];
+      }
+      if (score === 4) {
+        return [
+          "主流出装你拿得住，细节题再补补就更稳。",
+          "整体思路没问题，偶尔在冷门件上打个晃。",
+          "你不是云玩家，只是还没夯到完全体。"
+        ][Math.floor(Math.random() * 3)];
+      }
+      if (score === 3) {
+        return [
+          "前半段像老手，后半段像开始靠感觉。",
+          "熟题拿捏得住，偏题一来就开始摇摆。",
+          "你的装备理解属于时灵时不灵那一挂。"
+        ][Math.floor(Math.random() * 3)];
+      }
+      if (score === 2) {
+        return [
+          "商店一开先发懵，出装多少带点赌运气。",
+          "不是完全不会，但思路还没串成线。",
+          "你这波像是认识图标，不太认识配方。"
+        ][Math.floor(Math.random() * 3)];
+      }
+      if (score === 1) {
+        return [
+          "你和装备系统之间，确实还隔着一层战争迷雾。",
+          "推荐装要是会说话，今天高低得救你一手。",
+          "这理解还剩一丝血，但至少还没黑屏。"
+        ][Math.floor(Math.random() * 3)];
+      }
+      return [
+        "这把不是出装理解没跟上，是频道都没连上。",
+        "气势很足，配方理解还在路上。",
+        "回城购物这块，你今天主打一个整活。"
+      ][Math.floor(Math.random() * 3)];
+    }
+
+    function resetForNewGame() {
+      state.currentIndex = 0;
+      state.score = 0;
+      state.selectedSlots = [null, null];
+      state.submitted = false;
+      state.pickedQuestions = pickRandomQuestions(questionBank, QUESTIONS_PER_GAME);
+      state.nextResultImageUrl = "";
+    }
+
+    async function prepareStartRound() {
+      if (questionBank.length < QUESTIONS_PER_GAME) {
+        alert(`题库数量不足，至少需要 ${QUESTIONS_PER_GAME} 题。`);
+        return;
+      }
+      if (state.startPreparing) return;
+      state.startPreparing = true;
+      state.startReady = false;
+      setStartButtonState(false);
+      resetForNewGame();
+      await Promise.race([
+        Promise.allSettled([
+          warmQuestionsImages(state.pickedQuestions.slice(0, 1))
+        ]),
+        new Promise((resolve) => setTimeout(resolve, 1800))
+      ]);
+      loadItemIcons().catch(() => {});
+      warmTargetImages(state.pickedQuestions);
+      warmQuestionsImages(state.pickedQuestions.slice(1, 3));
+      primeResultHeroImage().catch(() => {});
+      state.startPreparing = false;
+      state.startReady = true;
+      setStartButtonState(true);
+    }
+
+    function getCurrentQuestion() {
+      return state.pickedQuestions[state.currentIndex];
+    }
+
+    function getSelectedList() {
+      return state.selectedSlots.filter(Boolean);
+    }
+
+    function updateSubmitState() {
+      submitBtn.disabled = !state.selectedSlots.every(Boolean) || state.submitted;
+    }
+
+    function renderSelectionSlots() {
+      const slots = [
+        { el: slotOne, value: state.selectedSlots[0] },
+        { el: slotTwo, value: state.selectedSlots[1] }
+      ];
+
+      slots.forEach(({ el, value }) => {
+        if (!value) {
+          el.classList.remove("is-filled");
+          el.innerHTML = `<div class="slot-empty">+</div><div class="slot-label">待选择</div>`;
+          return;
+        }
+
+        el.classList.add("is-filled");
+        el.innerHTML = `<img src="${getComponentImage(value)}" alt="${value}" /><div class="slot-label">${value}</div>`;
+      });
+    }
+
+    function syncOptionSelectedUI() {
+      const cards = optionsWrap.querySelectorAll(".option-card");
+      cards.forEach((card) => {
+        const option = card.dataset.option;
+        card.classList.toggle("selected", state.selectedSlots.includes(option));
+      });
+    }
+
+    function placeOptionInSlot(option, slotIndex) {
+      if (state.submitted) return;
+      const existedAt = state.selectedSlots.indexOf(option);
+      if (existedAt !== -1) state.selectedSlots[existedAt] = null;
+      state.selectedSlots[slotIndex] = option;
+      renderSelectionSlots();
+      syncOptionSelectedUI();
+      updateSubmitState();
+    }
+
+    function clearSlot(slotIndex) {
+      if (state.submitted) return;
+      state.selectedSlots[slotIndex] = null;
+      renderSelectionSlots();
+      syncOptionSelectedUI();
+      updateSubmitState();
+    }
+
+    function setupDragDropSlots() {
+      [slotOne, slotTwo].forEach((slotEl, index) => {
+        slotEl.addEventListener("dragover", (e) => {
+          if (state.submitted) return;
+          e.preventDefault();
+          slotEl.classList.add("drag-over");
+        });
+
+        slotEl.addEventListener("dragleave", () => {
+          slotEl.classList.remove("drag-over");
+        });
+
+        slotEl.addEventListener("drop", (e) => {
+          if (state.submitted) return;
+          e.preventDefault();
+          slotEl.classList.remove("drag-over");
+          const dropped = e.dataTransfer?.getData("text/plain") || draggingOption;
+          if (!dropped) return;
+          placeOptionInSlot(dropped, index);
+        });
+
+        slotEl.addEventListener("click", () => {
+          if (state.selectedSlots[index]) clearSlot(index);
+        });
+      });
+    }
+
+    function movePointerGhost(x, y) {
+      if (!pointerDrag?.ghost) return;
+      pointerDrag.ghost.style.left = `${x}px`;
+      pointerDrag.ghost.style.top = `${y}px`;
+    }
+
+    function clearPointerDrag() {
+      if (pointerDrag?.ghost) pointerDrag.ghost.remove();
+      pointerDrag = null;
+    }
+
+    function handlePointerDrop(x, y) {
+      if (!pointerDrag) return;
+      const target = document.elementFromPoint(x, y);
+      if (target?.closest("#slotOne")) placeOptionInSlot(pointerDrag.option, 0);
+      if (target?.closest("#slotTwo")) placeOptionInSlot(pointerDrag.option, 1);
+      clearPointerDrag();
+    }
+
+    function renderQuestion() {
+      const q = getCurrentQuestion();
+      state.selectedSlots = [null, null];
+      state.submitted = false;
+
+      progressText.textContent = `第 ${state.currentIndex + 1} / ${QUESTIONS_PER_GAME} 题`;
+      currentScore.textContent = `当前分数 ${state.score}`;
+      questionName.textContent = q.itemName;
+      questionText.textContent = `拖动 2 个组件合成【${q.itemName}】`;
+      itemImage.alt = q.itemName;
+      itemImage.src = "";
+      itemImage.src = getQuestionTargetImage(q);
+      itemImage.decoding = "async";
+      itemImage.fetchPriority = "high";
+      optionsWrap.innerHTML = "";
+      q.options.forEach((opt) => {
+        const card = document.createElement("div");
+        card.className = "option-card";
+        card.dataset.option = opt;
+        card.draggable = true;
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.innerHTML = `<img class="option-thumb" src="${getComponentImage(opt)}" alt="${opt}" draggable="false" /><span class="option-name">${opt}</span>`;
+        card.addEventListener("dragstart", (e) => {
+          draggingOption = opt;
+          card.classList.add("dragging");
+          e.dataTransfer?.setData("text/plain", opt);
+          e.dataTransfer.effectAllowed = "move";
+        });
+        card.addEventListener("dragend", () => {
+          draggingOption = null;
+          card.classList.remove("dragging");
+          slotOne.classList.remove("drag-over");
+          slotTwo.classList.remove("drag-over");
+        });
+        card.addEventListener("pointerdown", (e) => {
+          if (state.submitted || e.pointerType !== "touch") return;
+          const img = card.querySelector("img");
+          const ghost = document.createElement("img");
+          ghost.className = "pointer-ghost";
+          ghost.src = img.src;
+          document.body.appendChild(ghost);
+          pointerDrag = { option: opt, ghost };
+          movePointerGhost(e.clientX, e.clientY);
+          card.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        });
+        card.addEventListener("pointermove", (e) => {
+          if (!pointerDrag) return;
+          e.preventDefault();
+          movePointerGhost(e.clientX, e.clientY);
+        });
+        card.addEventListener("pointerup", (e) => {
+          if (!pointerDrag) return;
+          e.preventDefault();
+          handlePointerDrop(e.clientX, e.clientY);
+        });
+        card.addEventListener("pointercancel", () => {
+          clearPointerDrag();
+        });
+        optionsWrap.appendChild(card);
+      });
+      renderSelectionSlots();
+      syncOptionSelectedUI();
+
+      feedbackBox.classList.add("hidden");
+      feedbackBox.textContent = "";
+      feedbackBox.classList.remove("ok", "bad");
+
+      nextBtn.classList.add("hidden");
+      submitBtn.classList.remove("hidden");
+      updateSubmitState();
+    }
+
+    function isCorrectAnswer(selected, correct) {
+      if (selected.length !== CORRECT_COUNT) return false;
+      const s = [...selected].sort();
+      const c = [...correct].sort();
+      return s.every((v, i) => v === c[i]);
+    }
+
+    function submitAnswer() {
+      if (!state.selectedSlots.every(Boolean) || state.submitted) return;
+
+      const q = getCurrentQuestion();
+      const pass = isCorrectAnswer(getSelectedList(), q.correctComponents);
+      state.submitted = true;
+
+      if (pass) {
+        state.score += 1;
+        feedbackBox.textContent = `回答正确。${q.successText || ""}`;
+        feedbackBox.classList.add("ok");
+        launchConfettiBurst();
+      } else {
+        feedbackBox.textContent = `回答错误。${q.failText || ""}`;
+        feedbackBox.classList.add("bad");
+      }
+      currentScore.textContent = `当前分数 ${state.score}`;
+
+      feedbackBox.classList.remove("hidden");
+      feedbackBox.classList.remove("burst");
+      void feedbackBox.offsetWidth;
+      feedbackBox.classList.add("burst");
+      submitBtn.classList.add("hidden");
+      nextBtn.classList.remove("hidden");
+      updateSubmitState();
+    }
+
+    function showResult() {
+      const score = state.score;
+      const tpl = pickResultByScore(score);
+      const emoji = getResultEmoji(score);
+      const mood = getResultMood(score);
+      const resultHeroUrl = state.nextResultImageUrl || pickNextResultHeroImage();
+
+      resultImage.decoding = "async";
+      resultImage.fetchPriority = "high";
+      resultImage.src = resultHeroUrl;
+      state.nextResultImageUrl = "";
+      primeResultHeroImage();
+      resultImage.onerror = () => {
+        resultImage.onerror = null;
+        resultImage.src = "https://ddragon.leagueoflegends.com/cdn/14.24.1/img/item/3070.png";
+      };
+      resultScore.textContent = `总分：答对 ${score} / ${QUESTIONS_PER_GAME}`;
+      resultRank.textContent = `${tpl.title}`;
+      resultMood.textContent = `${mood}`;
+      resultTag.textContent = `${emoji} ${tpl.tag} · ${tpl.tier}`;
+      resultRoast.textContent = tpl.description;
+
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+    }
+
+    async function goNext() {
+      if (!state.submitted) return;
+
+      if (state.currentIndex >= QUESTIONS_PER_GAME - 1) {
+        showResult();
+        return;
+      }
+
+      state.currentIndex += 1;
+      await preloadImage(getQuestionTargetImage(getCurrentQuestion()));
+      warmUpcomingImages(state.currentIndex);
+      renderQuestion();
+    }
+
+    async function startGame() {
+      if (!state.startReady) return;
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      warmUpcomingImages(2);
+      renderQuestion();
+    }
+
+    applyMeta();
+    createFloatingEmojis();
+    setStartButtonState(false);
+    resizeFxCanvas();
+    window.addEventListener("resize", resizeFxCanvas);
+    setupDragDropSlots();
+    prepareStartRound();
+    startBtn.addEventListener("click", startGame);
+    submitBtn.addEventListener("click", submitAnswer);
+    nextBtn.addEventListener("click", goNext);
+    retryBtn.addEventListener("click", () => {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+      prepareStartRound();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
